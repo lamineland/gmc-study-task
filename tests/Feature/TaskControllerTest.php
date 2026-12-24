@@ -63,6 +63,24 @@ describe('index', function () {
             ->assertJsonPath('data.0.title', 'Still open');
     });
 
+    it('returns completed tasks when pending is false', function () {
+        $pendingTask = Task::factory()->pending()->create([
+            'title' => 'Still open',
+            'created_at' => now()->subDay(),
+        ]);
+        $completedTask = Task::factory()->completed()->create([
+            'title' => 'Already done',
+            'created_at' => now(),
+        ]);
+
+        $response = $this->getJson('/api/tasks?pending=0');
+
+        $response->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.id', $completedTask->id)
+            ->assertJsonPath('data.1.id', $pendingTask->id);
+    });
+
     it('returns 422 when the pending filter is invalid', function () {
         $response = $this->getJson('/api/tasks?pending=maybe');
 

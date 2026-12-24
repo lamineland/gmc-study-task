@@ -22,6 +22,13 @@ class TaskController extends Controller
         operationId: 'listTasks',
         summary: 'List tasks',
         tags: ['Tasks'],
+        parameters: [
+            new OA\Parameter\Query(
+                name: 'pending',
+                description: 'When true, return only unfinished tasks',
+                schema: new OA\Schema(type: 'boolean'),
+            ),
+        ],
         responses: [
             new OA\Response(response: 200, description: 'Paginated list of tasks'),
         ],
