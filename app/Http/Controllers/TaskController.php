@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateTaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use OpenApi\Spec as OA;
@@ -21,13 +22,25 @@ class TaskController extends Controller
         operationId: 'listTasks',
         summary: 'List tasks',
         tags: ['Tasks'],
+        parameters: [
+            new OA\Parameter\Query(
+                name: 'pending',
+                description: 'When true, return only unfinished tasks',
+                schema: new OA\Schema(type: 'boolean'),
+            ),
+        ],
         responses: [
             new OA\Response(response: 200, description: 'Paginated list of tasks'),
         ],
     )]
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
+        $request->validate([
+            'pending' => ['sometimes', 'boolean'],
+        ]);
+
         $tasks = Task::query()
+            ->when($request->boolean('pending'), fn ($query) => $query->where('is_done', false))
             ->latest()
             ->orderByDesc('id')
             ->paginate();
