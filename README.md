@@ -1,3 +1,3 @@
 Study task
 
-A small task tracker
+A small task tracker for Git practice.
