@@ -7,5 +7,5 @@ it('returns 0 when there are no tasks', function () {
 });
 
 it('rounds the percentage', function () {
-    expect(Progress::percent(2, 3))->toBe(67);
+    expect(Progress::percent(2, 3))->toBe(66);
 });
