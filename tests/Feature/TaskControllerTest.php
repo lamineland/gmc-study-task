@@ -47,6 +47,49 @@ describe('index', function () {
             ->assertJsonPath('data', []);
     });
 
+    it('filters pending tasks', function () {
+        $pendingTask = Task::factory()->pending()->create([
+            'title' => 'Still open',
+        ]);
+        Task::factory()->completed()->create([
+            'title' => 'Already done',
+        ]);
+
+        $response = $this->getJson('/api/tasks?pending=1');
+
+        $response->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $pendingTask->id)
+            ->assertJsonPath('data.0.title', 'Still open');
+    });
+
+    it('returns completed tasks when pending is false', function () {
+        $pendingTask = Task::factory()->pending()->create([
+            'title' => 'Still open',
+            'created_at' => now()->subDay(),
+        ]);
+        $completedTask = Task::factory()->completed()->create([
+            'title' => 'Already done',
+            'created_at' => now(),
+        ]);
+
+        $response = $this->getJson('/api/tasks?pending=0');
+
+        $response->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.id', $completedTask->id)
+            ->assertJsonPath('data.1.id', $pendingTask->id);
+    });
+
+    it('returns 422 when the pending filter is invalid', function () {
+        $response = $this->getJson('/api/tasks?pending=maybe');
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'pending' => 'The pending field must be true or false.',
+            ]);
+    });
+
     it('pretty prints the task list', function () {
         Task::factory()->create([
             'title' => 'Visible task',
