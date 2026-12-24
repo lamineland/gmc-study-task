@@ -1,3 +1,3 @@
 Study task
 
-A tiny API that tracks study tasks.
+A small task tracker. A tiny API that tracks study tasks.
