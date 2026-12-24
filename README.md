@@ -29,7 +29,7 @@ The API is available at `http://localhost:8000/api/tasks`.
 - `GET /api/tasks?pending=1` list unfinished tasks
 - `POST /api/tasks` create a task
 - `GET /api/tasks/{id}` show one task
-- `PUT /api/tasks/{id}` update a task
+- `PUT /api/tasks/{id}` and `PATCH /api/tasks/{id}` update a task
 - `PATCH /api/tasks/{id}/done` mark a task done
 - `DELETE /api/tasks/{id}` delete a task
 - `GET /api/progress` percent of tasks marked done
