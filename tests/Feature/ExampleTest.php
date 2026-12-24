@@ -1,7 +1,13 @@
 <?php
 
-test('the application returns a successful response', function () {
+test('the application redirects to the tasks API', function () {
     $response = $this->get('/');
 
-    $response->assertStatus(200);
+    $response->assertRedirect('/api/tasks');
+});
+
+test('the tasks path redirects to the tasks API', function () {
+    $response = $this->get('/tasks');
+
+    $response->assertRedirect('/api/tasks');
 });
